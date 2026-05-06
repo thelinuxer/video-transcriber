@@ -1,6 +1,6 @@
 # GPU Setup Guide
 
-Your system has an **NVIDIA GeForce RTX 4080** GPU, but currently the transcriber can only use CPU. To enable GPU acceleration (which is 10-20x faster), follow these steps:
+If you have a CUDA-capable NVIDIA GPU but the transcriber is only using CPU, follow these steps to enable GPU acceleration (which is 10-20x faster):
 
 ## Quick Setup (Recommended)
 
@@ -34,13 +34,21 @@ python transcribe_video.py video.mp4 --device cuda --compute-type float16
 python transcribe_video.py video.mp4 --device cuda --compute-type int8
 ```
 
-## Current Status
+## Verifying Your Setup
 
-- ✅ NVIDIA GPU detected (RTX 4080)
-- ✅ NVIDIA driver installed (550.163.01, CUDA 12.4)
-- ❌ CUDA toolkit not installed
-- ✅ CTranslate2 installed (needs CUDA toolkit)
-- ✅ Existing Whisper models found (using OpenWebUI cache)
+Check each prerequisite:
+
+```bash
+# NVIDIA driver + GPU detected
+nvidia-smi
+
+# CUDA toolkit installed
+nvcc --version
+
+# CTranslate2 can see CUDA devices
+source venv/bin/activate
+python -c "import ctranslate2; print(f'CUDA devices: {ctranslate2.get_cuda_device_count()}')"
+```
 
 ## Performance Comparison
 
@@ -71,12 +79,12 @@ python transcribe_video.py video.mp4 --device cuda --compute-type int8
 ### Still having issues?
 The script will automatically fall back to CPU if GPU is unavailable. CPU mode works fine, it's just slower.
 
-## Alternative: Using OpenWebUI Container (Advanced)
+## Alternative: Using a Containerized Environment (Advanced)
 
-If you want to use OpenWebUI's environment directly:
+If you want to run the transcriber inside an existing AI/ML container (e.g. OpenWebUI):
 
-1. First, ensure OpenWebUI container has GPU access (restart with `--gpus all`)
-2. Copy your video into a shared directory
+1. Ensure the container has GPU access (run with `--gpus all`)
+2. Mount the video directory into the container
 3. Run the transcription inside the container
 
-Note: Currently your OpenWebUI container doesn't have proper GPU access configured.
+The container must have its own CUDA-capable runtime configured.
